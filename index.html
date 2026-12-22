@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a73e8" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>NIZZZ06 Game Hub V3</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --primary: #1a73e8;
+      --primary-dark: #0d47a1;
+      --primary-soft: #e3f0ff;
+      --text: #0f2544;
+      --muted: #5b7294;
+      --border: #cfe0ff;
+      --success: #1e8e3e;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: linear-gradient(180deg, #dce9ff 0%, #f4f8ff 100%);
+      color: var(--text); min-height: 100vh; padding: 12px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .app { width: 100%; max-width: 480px; }
+
+    .header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: #fff; padding: 15px 16px; border-radius: 20px;
+      box-shadow: 0 10px 24px rgba(26,115,232,0.28); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .header h1 { font-size: 1.15rem; font-weight: 800; }
+    .header p { font-size: 0.75rem; opacity: 0.92; margin-top: 2px; }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; }
+    .chip {
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+
+    .score-banner {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 10px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 12px rgba(15,37,68,0.05);
+    }
+    .score-banner .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .score-banner .val { font-size: 1.35rem; font-weight: 900; color: var(--primary-dark); }
+    .delta-pill {
+      background: #e6f4ea; color: var(--success); font-weight: 800; font-size: 0.78rem;
+      padding: 4px 10px; border-radius: 99px; opacity: 0; transition: opacity 0.25s ease;
+    }
+    .delta-pill.show { opacity: 1; }
+
+    .loader-wrap { height: 4px; width: 100%; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .loader-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #1a73e8, #42a5f5); transition: width 0.35s ease; }
+
+    .room-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 8px 10px; display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .room-bar input {
+      flex: 1; border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 10px;
+      font-size: 0.95rem; font-weight: 800; letter-spacing: 3px; text-align: center;
+      color: var(--primary-dark); background: #f8fbff; outline: none;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #1a73e8, #1558b0); color: #fff; border: none;
+      border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; box-shadow: 0 4px 10px rgba(26,115,232,0.22); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-outline { background: var(--primary-soft); color: var(--primary-dark); box-shadow: none; border: 1px solid var(--border); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 12px rgba(217,119,6,0.28); }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tab {
+      background: var(--card); border: 1.5px solid var(--border); color: var(--muted);
+      border-radius: 14px; padding: 9px 4px; font-size: 0.72rem; font-weight: 800; text-align: center; cursor: pointer;
+    }
+    .tab .ico { display: block; font-size: 1.1rem; margin-bottom: 2px; }
+    .tab.active { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: #fff; border-color: transparent; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 14px; box-shadow: 0 8px 24px rgba(15,37,68,0.08); }
+    .status {
+      background: var(--primary-soft); color: var(--primary-dark); border-radius: 12px;
+      padding: 9px 12px; font-size: 0.84rem; font-weight: 700; text-align: center; margin-bottom: 10px; border: 1px solid #cfe0ff;
+    }
+    .controls { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .room-badge { font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: 8px; font-weight: 600; }
+
+    /* ULAR TANGGA */
+    .snl-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; background: #9fc0f7; padding: 3px; border-radius: 12px; }
+    .snl-cell { aspect-ratio: 1; background: #fff; font-size: 0.58rem; font-weight: 800; color: #5b7294; display: flex; flex-direction: column; align-items: center; padding-top: 2px; position: relative; border-radius: 4px; }
+    .snl-cell.even { background: #eef5ff; }
+    .snl-cell.ladder { background: linear-gradient(135deg, #d7f5e1, #b9eccb); color: #146c2e; }
+    .snl-cell.snake { background: linear-gradient(135deg, #fde2e1, #f9c8c5); color: #a51c1c; }
+    .tokens { position: absolute; bottom: 1px; display: flex; gap: 1px; font-size: 0.72rem; }
+    .dice-box { font-size: 1.9rem; background: #f4f8ff; border: 2px solid var(--border); border-radius: 14px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+    @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-16deg) scale(1.08)} 75%{transform:rotate(16deg) scale(1.08)} }
+    .shaking { animation: shake 0.32s ease; }
+
+    /* UNO */
+    .uno-table { display: flex; justify-content: space-around; align-items: center; background: linear-gradient(135deg, #f4f8ff, #e8f1ff); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); }
+    .uno-card { width: 64px; height: 94px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; color: #fff; border: 3px solid #fff; cursor: pointer; user-select: none; box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
+    .uno-hand { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+    .uno-red { background: linear-gradient(145deg, #ef5350, #c62828); }
+    .uno-blue { background: linear-gradient(145deg, #42a5f5, #1565c0); }
+    .uno-green { background: linear-gradient(145deg, #66bb6a, #2e7d32); }
+    .uno-yellow { background: linear-gradient(145deg, #ffee58, #f9a825); color: #1f2937; }
+    .uno-wild { background: linear-gradient(145deg, #37474f, #111827); }
+
+    /* TTT */
+    .score-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .score-pill { background: #f4f8ff; border: 1px solid var(--border); border-radius: 12px; padding: 6px; text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .score-pill b { display: block; font-size: 1.05rem; color: var(--primary-dark); }
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 6px auto; }
+    .ttt-cell { aspect-ratio: 1; background: #f4f8ff; border: 2px solid var(--border); border-radius: 16px; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .ttt-cell.win { background: #d7f5e1; border-color: var(--success); }
+
+    /* CHESS */
+    .chess-grid { display: grid; grid-template-columns: repeat(8, 1fr); border: 3px solid var(--primary-dark); border-radius: 10px; overflow: hidden; max-width: 390px; margin: 6px auto; }
+    .chess-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 1.55rem; cursor: pointer; user-select: none; }
+    .chess-light { background: #eef5ff; }
+    .chess-dark { background: #7eb0f7; }
+    .chess-selected { background: #ffe082 !important; box-shadow: inset 0 0 0 3px var(--gold); }
+    .captured-bar { font-size: 0.9rem; min-height: 22px; text-align: center; color: var(--muted); margin-top: 6px; }
+
+    /* MODAL PENGUMUMAN KEMENANGAN */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10, 25, 55, 0.55); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-card {
+      width: 100%; max-width: 360px; background: #fff; border-radius: 24px; padding: 22px 18px;
+      text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.28); border: 2px solid var(--border);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-card h2 { font-size: 1.35rem; font-weight: 900; color: var(--primary-dark); margin-top: 6px; }
+    .modal-card .pts { font-size: 1.5rem; font-weight: 900; color: var(--success); margin: 10px 0; }
+    .modal-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>🎮 NIZZZ06 Game Hub</h1>
+        <p>SFX • Pengumuman • Skor</p>
+      </div>
+      <div class="hdr-actions">
+        <button class="chip" id="sfxBtn" onclick="toggleSfx()">🔊 SFX ON</button>
+        <span class="chip">V3</span>
+      </div>
+    </div>
+
+    <div class="score-banner">
+      <div>
+        <div class="lbl">TOTAL SKOR KAMU</div>
+        <div class="val" id="totalScore">0</div>
+      </div>
+      <div class="delta-pill" id="deltaPill">+0 pts</div>
+    </div>
+
+    <div class="loader-wrap"><div id="loaderBar" class="loader-bar"></div></div>
+
+    <div class="room-bar">
+      <input id="roomCodeInput" maxlength="6" placeholder="KODE 6 DIGIT" inputmode="numeric" />
+      <button class="btn" onclick="joinRoom()">Join Room</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-game="snl" onclick="switchGame('snl')"><span class="ico">🐍</span>Ular</div>
+      <div class="tab" data-game="uno" onclick="switchGame('uno')"><span class="ico">🃏</span>UNO</div>
+      <div class="tab" data-game="ttt" onclick="switchGame('ttt')"><span class="ico">⭕</span>TTT</div>
+      <div class="tab" data-game="chess" onclick="switchGame('chess')"><span class="ico">♟️</span>Catur</div>
+    </div>
+
+    <!-- ULAR TANGGA -->
+    <div id="game-snl" class="card">
+      <div id="snlStatus" class="status">🔴 Kamu: 1 | 🔵 Bot AI: 1 — Giliranmu!</div>
+      <div id="snlBoard" class="snl-grid"></div>
+      <div class="controls" style="align-items:center">
+        <div id="snlDice" class="dice-box">🎲</div>
+        <button class="btn" onclick="snlRoll()">Lempar Dadu</button>
+        <button class="btn btn-outline" onclick="snlReset()">Reset</button>
+      </div>
+      <div id="snlRoomInfo" class="room-badge">Mode: Solo vs Bot AI (+25 pts menang)</div>
+    </div>
+
+    <!-- UNO -->
+    <div id="game-uno" class="card hidden">
+      <div id="unoStatus" class="status">Cocokkan warna, angka, atau pakai ★ Wild!</div>
+      <div class="uno-table">
+        <div style="text-align:center">
+          <div style="font-size:0.72rem;color:var(--muted);font-weight:700;margin-bottom:4px">KARTU MEJA</div>
+          <div id="unoTopCard" class="uno-card uno-blue">5</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.72rem;color:var(--muted);font-weight:700;margin-bottom:4px">SISA BOT</div>
+          <div style="font-size:2rem;font-weight:900;color:var(--primary-dark)" id="unoBotCount">5</div>
+        </div>
+      </div>
+      <div id="unoHand" class="uno-hand"></div>
+      <div class="controls">
+        <button class="btn btn-outline" onclick="unoDraw()">➕ Ambil Kartu</button>
+        <button class="btn" onclick="unoInit()">🔄 Mulai Ulang</button>
+      </div>
+      <div class="room-badge">Menang UNO: +30 pts</div>
+    </div>
+
+    <!-- TIC-TAC-TOE -->
+    <div id="game-ttt" class="card hidden">
+      <div class="score-row">
+        <div class="score-pill">Menang<b id="tttW">0</b></div>
+        <div class="score-pill">Seri<b id="tttD">0</b></div>
+        <div class="score-pill">Kalah<b id="tttL">0</b></div>
+      </div>
+      <div id="tttStatus" class="status">Giliranmu: ❌ (Kamu)</div>
+      <div id="tttBoard" class="ttt-grid"></div>
+      <div class="controls"><button class="btn" onclick="tttReset()">🔄 Main Lagi</button></div>
+      <div id="tttRoomInfo" class="room-badge">Menang TTT: +15 pts</div>
+    </div>
+
+    <!-- CATUR -->
+    <div id="game-chess" class="card hidden">
+      <div id="chessStatus" class="status">Giliran: ⬜ Putih (Kamu)</div>
+      <div id="chessBoard" class="chess-grid"></div>
+      <div id="chessCaptured" class="captured-bar"></div>
+      <div class="controls">
+        <button class="btn btn-outline" onclick="chessToggleMode()" id="chessModeBtn">Mode: vs Bot AI</button>
+        <button class="btn" onclick="chessReset()">🔄 Reset Papan</button>
+      </div>
+      <div id="chessRoomInfo" class="room-badge">Menang Catur: +35 pts</div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGUMUMAN KEMENANGAN -->
+  <div id="winModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="font-size:3rem">🏆</div>
+      <h2 id="winTitle">KAMU MENANG!</h2>
+      <div class="pts" id="winPts">+25 POIN</div>
+      <p id="winDesc">Pengumuman kemenangan siap dikirim ke bot Telegram.</p>
+      <div class="modal-actions">
+        <a id="claimBotBtn" class="btn btn-gold" href="#" target="_blank">📢 Umumkan & Klaim Skor di Bot</a>
+        <button class="btn" onclick="closeWinModal()">Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOT_USERNAME = "GANTI_USERNAME_BOT_KAMU"; // tanpa @, misal: nizzz06_bot
+
+    // ==================== SFX ENGINE (WEB AUDIO API) ====================
+    let sfxEnabled = true, audioCtx = null;
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfxBtn').textContent = sfxEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+    }
+    function playTone(freq, dur = 0.09, type = 'sine', delay = 0) {
+      if (!sfxEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (_) {}
+    }
+    const sfx = {
+      click: () => playTone(520, 0.05, 'triangle'),
+      dice: () => { [320, 410, 540].forEach((f, i) => playTone(f, 0.05, 'square', i * 0.05)); },
+      ladder: () => { [440, 554, 659, 880].forEach((f, i) => playTone(f, 0.1, 'sine', i * 0.07)); },
+      snake: () => { [420, 310, 220].forEach((f, i) => playTone(f, 0.12, 'sawtooth', i * 0.08)); },
+      capture: () => playTone(240, 0.12, 'sawtooth'),
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', i * 0.1)); },
+    };
+
+    // ==================== SKOR & PENGUMUMAN ====================
+    let totalScore = Number(localStorage.getItem('nizzz_score') || 0);
+    let activeRoom = '';
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('room')) {
+      activeRoom = params.get('room').replace(/\D/g, '').slice(0, 6);
+      document.getElementById('roomCodeInput').value = activeRoom;
+    }
+
+    function renderScore() {
+      document.getElementById('totalScore').textContent = totalScore;
+      localStorage.setItem('nizzz_score', String(totalScore));
+    }
+    function addScore(pts) {
+      totalScore += pts;
+      renderScore();
+      const pill = document.getElementById('deltaPill');
+      pill.textContent = `+${pts} pts`;
+      pill.classList.add('show');
+      setTimeout(() => pill.classList.remove('show'), 2200);
+    }
+    function showWinAnnouncement(gameCode, gameLabel, pts) {
+      sfx.win();
+      addScore(pts);
+      document.getElementById('winTitle').textContent = `🏆 MENANG ${gameLabel.toUpperCase()}!`;
+      document.getElementById('winPts').textContent = `+${pts} POIN (Total: ${totalScore})`;
+      document.getElementById('winDesc').textContent = activeRoom
+        ? `Room ${activeRoom} • Tekan tombol di bawah untuk mengumumkan ke bot & Chat Global.`
+        : `Tekan tombol di bawah untuk klaim skor & umumkan kemenangan di bot.`;
+      const payload = encodeURIComponent(`/claim_win ${gameCode} ${activeRoom || 'SOLO'}`);
+      document.getElementById('claimBotBtn').href = `https://t.me/${BOT_USERNAME}?start=${payload}`;
+      document.getElementById('winModal').classList.remove('hidden');
+    }
+    function closeWinModal() { sfx.click(); document.getElementById('winModal').classList.add('hidden'); }
+
+    const loader = document.getElementById('loaderBar');
+    function pulseLoader() {
+      loader.style.width = '50%';
+      setTimeout(() => loader.style.width = '100%', 120);
+      setTimeout(() => loader.style.width = '0%', 420);
+    }
+    function switchGame(name) {
+      sfx.click(); pulseLoader();
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.game === name));
+      ['snl', 'uno', 'ttt', 'chess'].forEach(g => document.getElementById('game-' + g).classList.toggle('hidden', g !== name));
+    }
+    function joinRoom() {
+      const code = document.getElementById('roomCodeInput').value.replace(/\D/g, '');
+      if (code.length !== 6) return alert('Masukkan kode room 6 digit dari bot Telegram!');
+      sfx.ladder(); pulseLoader(); activeRoom = code;
+      ['snlRoomInfo', 'tttRoomInfo', 'chessRoomInfo'].forEach(id => {
+        document.getElementById(id).textContent = `Room Mabar Aktif: ${code}`;
+      });
+    }
+
+    // ==================== 1. ULAR TANGGA ====================
+    const LADDERS = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 63: 81, 71: 91 };
+    const SNAKES = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 78 };
+    const DICE_FACE = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+    let snlPos = { p1: 1, p2: 1 }, snlOver = false;
+    function snlRender() {
+      const board = document.getElementById('snlBoard'); board.innerHTML = '';
+      for (let r = 9; r >= 0; r--) for (let c = 0; c < 10; c++) {
+        const num = (r % 2 === 1) ? (r * 10 + (10 - c)) : (r * 10 + c + 1);
+        const cell = document.createElement('div');
+        cell.className = 'snl-cell' + ((r + c) % 2 === 0 ? ' even' : '');
+        let icon = '';
+        if (LADDERS[num]) { cell.classList.add('ladder'); icon = '🪜'; }
+        if (SNAKES[num]) { cell.classList.add('snake'); icon = '🐍'; }
+        cell.innerHTML = `<span>${num}${icon}</span>`;
+        const toks = document.createElement('div'); toks.className = 'tokens';
+        if (snlPos.p1 === num) toks.innerHTML += '🔴';
+        if (snlPos.p2 === num) toks.innerHTML += '🔵';
+        cell.appendChild(toks); board.appendChild(cell);
+      }
+    }
+    function snlRoll() {
+      if (snlOver) return;
+      sfx.dice();
+      const diceEl = document.getElementById('snlDice');
+      diceEl.classList.remove('shaking'); void diceEl.offsetWidth; diceEl.classList.add('shaking');
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      diceEl.textContent = DICE_FACE[d1];
+      snlPos.p1 = Math.min(100, snlPos.p1 + d1);
+      if (LADDERS[snlPos.p1]) { snlPos.p1 = LADDERS[snlPos.p1]; sfx.ladder(); }
+      else if (SNAKES[snlPos.p1]) { snlPos.p1 = SNAKES[snlPos.p1]; sfx.snake(); }
+      if (snlPos.p1 >= 100) { snlOver = true; snlRender(); showWinAnnouncement('snl', 'Ular Tangga', 25); return; }
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      snlPos.p2 = Math.min(100, snlPos.p2 + d2);
+      if (LADDERS[snlPos.p2]) snlPos.p2 = LADDERS[snlPos.p2];
+      else if (SNAKES[snlPos.p2]) snlPos.p2 = SNAKES[snlPos.p2];
+      if (snlPos.p2 >= 100) { snlOver = true; snlRender(); sfx.snake(); document.getElementById('snlStatus').textContent = '🤖 Bot AI Menang!'; return; }
+      document.getElementById('snlStatus').textContent = `🎲 Kamu ${d1}→${snlPos.p1} | 🤖 Bot ${d2}→${snlPos.p2}`;
+      snlRender();
+    }
+    function snlReset() { sfx.click(); snlPos = { p1: 1, p2: 1 }; snlOver = false; document.getElementById('snlDice').textContent = '🎲'; document.getElementById('snlStatus').textContent = '🔴 Kamu: 1 | 🔵 Bot AI: 1 — Giliranmu!'; snlRender(); }
+
+    // ==================== 2. UNO ====================
+    const U_COLORS = ['red', 'blue', 'green', 'yellow'], U_VALS = ['1','2','3','4','5','6','7','8','9','+2','⊘','★'];
+    let uHand = [], uBot = [], uTop = { c: 'blue', v: '5' };
+    const rCard = () => { const v = U_VALS[Math.floor(Math.random()*U_VALS.length)]; return { c: v === '★' ? 'wild' : U_COLORS[Math.floor(Math.random()*4)], v }; };
+    function unoInit() { sfx.click(); uHand = Array.from({ length: 5 }, rCard); uBot = Array.from({ length: 5 }, rCard); uTop = { c: U_COLORS[Math.floor(Math.random()*4)], v: String(Math.floor(Math.random()*9)+1) }; document.getElementById('unoStatus').textContent = 'Cocokkan warna, angka, atau pakai ★ Wild!'; unoRender(); }
+    function unoRender() {
+      const top = document.getElementById('unoTopCard'); top.className = 'uno-card uno-' + uTop.c; top.textContent = uTop.v;
+      document.getElementById('unoBotCount').textContent = uBot.length;
+      const hand = document.getElementById('unoHand'); hand.innerHTML = '';
+      uHand.forEach((card, i) => { const el = document.createElement('div'); el.className = 'uno-card uno-' + card.c; el.textContent = card.v; el.onclick = () => unoPlay(i); hand.appendChild(el); });
+    }
+    function unoDraw() { sfx.click(); uHand.push(rCard()); unoRender(); }
+    function unoPlay(idx) {
+      const card = uHand[idx];
+      if (card.c !== 'wild' && card.c !== uTop.c && card.v !== uTop.v) { sfx.snake(); document.getElementById('unoStatus').textContent = `⚠️ Harus warna ${uTop.c.toUpperCase()} atau angka ${uTop.v}!`; return; }
+      sfx.dice(); uHand.splice(idx, 1);
+      uTop = card.c === 'wild' ? { c: U_COLORS[Math.floor(Math.random()*4)], v: '★' } : card;
+      if (card.v === '+2') uBot.push(rCard(), rCard());
+      if (!uHand.length) { unoRender(); showWinAnnouncement('uno', 'UNO Mini', 30); return; }
+      if (card.v === '⊘') { unoRender(); return; }
+      const bIdx = uBot.findIndex(bc => bc.c === 'wild' || bc.c === uTop.c || bc.v === uTop.v);
+      if (bIdx >= 0) { const bc = uBot.splice(bIdx, 1)[0]; uTop = bc.c === 'wild' ? { c: U_COLORS[Math.floor(Math.random()*4)], v: '★' } : bc; if (bc.v === '+2') uHand.push(rCard(), rCard()); }
+      else uBot.push(rCard());
+      if (!uBot.length) { sfx.snake(); document.getElementById('unoStatus').textContent = '🤖 Bot Menang UNO!'; }
+      unoRender();
+    }
+
+    // ==================== 3. TIC-TAC-TOE ====================
+    let ttt = Array(9).fill(''), tttOver = false, tttScore = { w: 0, d: 0, l: 0 }, winLine = [];
+    const TTT_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function tttCheck(b) { for (const line of TTT_WINS) { const [a,b1,c] = line; if (b[a] && b[a] === b[b1] && b[a] === b[c]) return { winner: b[a], line }; } return b.includes('') ? null : { winner: 'DRAW', line: [] }; }
+    function tttRender() {
+      const el = document.getElementById('tttBoard'); el.innerHTML = '';
+      ttt.forEach((v, i) => { const cell = document.createElement('div'); cell.className = 'ttt-cell' + (winLine.includes(i) ? ' win' : ''); cell.textContent = v === 'X' ? '❌' : (v === 'O' ? '⭕' : ''); cell.onclick = () => tttMove(i); el.appendChild(cell); });
+      document.getElementById('tttW').textContent = tttScore.w; document.getElementById('tttD').textContent = tttScore.d; document.getElementById('tttL').textContent = tttScore.l;
+    }
+    function tttMove(i) {
+      if (tttOver || ttt[i]) return;
+      sfx.click(); ttt[i] = 'X';
+      let res = tttCheck(ttt);
+      if (res) {
+        tttOver = true; winLine = res.line; tttRender();
+        if (res.winner === 'DRAW') { tttScore.d++; document.getElementById('tttStatus').textContent = '🤝 Hasil Seri!'; }
+        else { tttScore.w++; showWinAnnouncement('ttt', 'Tic-Tac-Toe', 15); }
+        tttRender(); return;
+      }
+      const empty = ttt.map((v, idx) => v === '' ? idx : -1).filter(idx => idx >= 0);
+      if (empty.length) ttt[empty[Math.floor(Math.random()*empty.length)]] = 'O';
+      res = tttCheck(ttt);
+      if (res) {
+        tttOver = true; winLine = res.line;
+        if (res.winner === 'DRAW') { tttScore.d++; document.getElementById('tttStatus').textContent = '🤝 Hasil Seri!'; }
+        else { tttScore.l++; sfx.snake(); document.getElementById('tttStatus').textContent = '🤖 Bot AI Menang!'; }
+      }
+      tttRender();
+    }
+    function tttReset() { sfx.click(); ttt = Array(9).fill(''); tttOver = false; winLine = []; document.getElementById('tttStatus').textContent = 'Giliranmu: ❌ (Kamu)'; tttRender(); }
+
+    // ==================== 4. CATUR ====================
+    const INIT_CHESS = [
+      ['♜','♞','♝','♛','♚','♝','♞','♜'],['♟','♟','♟','♟','♟','♟','♟','♟'],
+      ['','','','','','','',''],['','','','','','','',''],
+      ['','','','','','','',''],['','','','','','','',''],
+      ['♙','♙','♙','♙','♙','♙','♙','♙'],['♖','♘','♗','♕','♔','♗','♘','♖']
+    ];
+    const W_P = new Set(['♙','♖','♘','♗','♕','♔']), B_P = new Set(['♟','♜','♞','♝','♛','♚']);
+    let chess = [], cTurn = 'W', cSel = null, chessVsBot = true, captured = [];
+    function chessReset() { sfx.click(); chess = INIT_CHESS.map(r => [...r]); cTurn = 'W'; cSel = null; captured = []; document.getElementById('chessStatus').textContent = 'Giliran: ⬜ Putih (Kamu)'; document.getElementById('chessCaptured').textContent = ''; chessRender(); }
+    function chessToggleMode() { sfx.click(); chessVsBot = !chessVsBot; document.getElementById('chessModeBtn').textContent = chessVsBot ? 'Mode: vs Bot AI' : 'Mode: 2 Pemain'; }
+    function chessRender() {
+      const el = document.getElementById('chessBoard'); el.innerHTML = '';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'chess-cell ' + ((r + c) % 2 === 0 ? 'chess-light' : 'chess-dark');
+        if (cSel && cSel.r === r && cSel.c === c) cell.classList.add('chess-selected');
+        cell.textContent = chess[r][c]; cell.onclick = () => chessClick(r, c); el.appendChild(cell);
+      }
+      document.getElementById('chessCaptured').textContent = captured.length ? 'Termakan: ' + captured.join(' ') : '';
+    }
+    function chessClick(r, c) {
+      const p = chess[r][c];
+      if (!cSel) { if (!p || (cTurn === 'W' && !W_P.has(p)) || (cTurn === 'B' && !B_P.has(p))) return; sfx.click(); cSel = { r, c }; chessRender(); return; }
+      if (cSel.r === r && cSel.c === c) { cSel = null; chessRender(); return; }
+      const moving = chess[cSel.r][cSel.c];
+      if ((W_P.has(moving) && W_P.has(p)) || (B_P.has(moving) && B_P.has(p))) { cSel = { r, c }; chessRender(); return; }
+      if (p) { captured.push(p); sfx.capture(); } else sfx.click();
+      chess[r][c] = moving; chess[cSel.r][cSel.c] = ''; cSel = null;
+      if (p === '♚' || p === '♔') { chessRender(); showWinAnnouncement('chess', 'Catur', 35); return; }
+      cTurn = cTurn === 'W' ? 'B' : 'W';
+      document.getElementById('chessStatus').textContent = cTurn === 'W' ? 'Giliran: ⬜ Putih' : 'Giliran: ⬛ Hitam';
+      chessRender();
+      if (chessVsBot && cTurn === 'B') setTimeout(chessBotMove, 380);
+    }
+    function chessBotMove() {
+      const moves = [];
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (!B_P.has(chess[r][c])) continue;
+        for (const [dr, dc] of [[1,0],[1,1],[1,-1],[0,1],[0,-1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !B_P.has(chess[nr][nc])) moves.push({ fr: r, fc: c, tr: nr, tc: nc, cap: W_P.has(chess[nr][nc]) });
+        }
+      }
+      if (!moves.length) return;
+      const caps = moves.filter(m => m.cap);
+      const pool = caps.length ? caps : moves;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const eaten = chess[pick.tr][pick.tc];
+      if (eaten) { captured.push(eaten); sfx.capture(); }
+      chess[pick.tr][pick.tc] = chess[pick.fr][pick.fc]; chess[pick.fr][pick.fc] = '';
+      if (eaten === '♔') { sfx.snake(); document.getElementById('chessStatus').textContent = '🤖 Bot Menang!'; chessRender(); return; }
+      cTurn = 'W'; document.getElementById('chessStatus').textContent = 'Giliran: ⬜ Putih (Kamu)'; chessRender();
+    }
+
+    renderScore(); pulseLoader(); snlRender(); unoInit(); tttRender(); chessReset();
+    if (params.get('game')) switchGame(params.get('game'));
+  </script>
+</body>
+</html>
